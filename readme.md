@@ -153,6 +153,17 @@ The goal is not prediction accuracy alone, but building a complete quantitative 
 •	Market odds scraping
 •	Reinforcement learning bet allocation
 
+## Dataset
+
+Due to GitHub file size limits, the IPL dataset is not included.
+
+Download dataset from:
+https://www.kaggle.com/code/arbazkhan971/indian-premier-league-analysis-2008-2025?scriptVersionId=292358310&cellId=1
+
+Author: arbazkhan971
+The dataset contains detailed ball-by-ball match information across IPL seasons.
+Place `IPL.csv` inside the project root directory before running simulations.
+
 **Author**
 **RISHI NAMDEV**
 Quantitative Modeling • Probability • Simulation Systems
