@@ -1,0 +1,158 @@
+**IPL Quantitative Analysis & Betting Engine**
+
+A quantitative modeling and decision-making system that estimates Indian Premier League (IPL) championship probabilities and derives optimal betting allocations using probabilistic simulation and Kelly Criterion portfolio sizing.
+
+This project treats sports outcomes as a stochastic financial market, transforming historical match data into a complete quantitative decision pipeline similar to workflows used in quantitative trading.
+
+The project converts raw historical IPL data into betting decisions through the following pipeline:
+
+Historical Match Data
+        ↓
+ELO Rating Model
+        ↓
+Match Win Probabilities
+        ↓
+Season + Playoff Simulation
+        ↓
+Monte Carlo Tournament Engine
+        ↓
+Championship Probabilities
+        ↓
+Market Odds Comparison
+        ↓
+Kelly Optimal Bet Sizing
+        ↓
+Bankroll Growth Simulation
+________________________________________________________________
+
+**Core Components**
+
+1. Data Processing (build_matches.py)
+	•	Parses ball-by-ball IPL dataset (2008–2025)
+	•	Extracts unique match outcomes
+	•	Normalizes franchise name changes across seasons
+	•	Produces structured match history for modeling
+
+Key challenge solved:
+	•	Team renaming inconsistencies (Delhi Daredevils → Delhi Capitals, etc.)
+
+2. Probabilistic Rating Model (model.py)
+
+An ELO rating system is trained sequentially across historical matches.
+
+Each match updates beliefs about team strength:
+New Rating = Old Rating + K × (Actual − Expected)
+Where expected outcome is:
+        P(A beats B) = 1 / (1 + 10^((RB − RA)/400))
+
+3. Season Simulator (simulator.py)
+
+Models an IPL season as:
+	•	Round-robin league phase
+	•	Points table construction
+	•	Official IPL playoff format:
+	•	Qualifier 1
+	•	Eliminator
+	•	Qualifier 2
+	•	Final
+
+Match outcomes are sampled probabilistically using model probabilities.
+
+4. Monte Carlo Engine..
+
+Thousands of simulated seasons estimate championship likelihood:
+Repeat N times:
+    simulate entire season
+    record champion
+Output example:
+Royal Challengers Bengaluru: 0.266
+Kolkata Knight Riders:       0.136
+Mumbai Indians:              0.120
+
+Interpretation:- Estimated probability distribution over IPL winners.
+
+5. Kelly Criterion Betting Engine (kelly.py)
+
+Transforms probability forecasts into optimal capital allocation.
+
+Kelly fraction: f* = (bp − q) / b
+where:
+	•	p = model probability
+	•	b = odds − 1
+	•	q = 1 − p
+
+Enhancements implemented:
+	•	Fractional Kelly scaling
+	•	Randomized confidence factor
+	•	Uncertainty-aware bet sizing
+
+This mimics real trading systems where model confidence varies over time.
+
+6. Betting Decision System (test_kelly.py)
+
+For each team:
+	•	compares model probability vs market implied probability
+	•	computes edge
+	•	calculates expected value (EV)
+	•	outputs actionable decision
+
+RCB | Model P: 0.266 | Market P: 0.200 | Edge: +0.066 | Bet %: 4.07% | BET
+
+7. Bankroll Simulation & Risk Analysis (plot.py)
+
+Simulates thousands of betting seasons to analyze wealth dynamics.
+
+Metrics computed:
+	•	Mean final bankroll
+	•	Median bankroll
+	•	Probability of loss
+	•	Expected log growth
+	•	Geometric growth factor
+
+Example results-
+Mean Wealth:          19,537
+Median Wealth:        15,604
+Probability of Loss:  23.2%
+
+**Insight:**
+Kelly maximizes long-run growth but introduces volatility, a core concept in quantitative finance.
+The project generates bankroll distribution plots showing outcome dispersion across simulated betting careers.
+
+This highlights:
+•	asymmetric payoff distributions
+•	tail risk
+•	long-term growth dynamics
+
+**Project Structure**
+ipl-quant-analysis/
+│
+├── build_matches.py
+├── model.py
+├── simulator.py
+├── playoffs.py
+├── kelly.py
+├── test_kelly.py
+├── plot.py
+├── IPL.csv
+├── requirements.txt
+└── README.md
+
+**Design Philosophy**
+
+This project intentionally emphasizes:
+	•	simplicity of models
+	•	clarity of probabilistic reasoning
+	•	simulation-driven decision making
+
+The goal is not prediction accuracy alone, but building a complete quantitative decision framework.
+
+**Future Improvements**
+•	Time-decayed ELO ratings
+•	Player-level features
+•	Bayesian uncertainty estimation
+•	Market odds scraping
+•	Reinforcement learning bet allocation
+
+**Author**
+**RISHI NAMDEV**
+Quantitative Modeling • Probability • Simulation Systems
