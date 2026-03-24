@@ -122,6 +122,43 @@ This highlights:
 •	asymmetric payoff distributions
 •	tail risk
 •	long-term growth dynamics
+## Challenges & Model Corrections
+
+### Fixing a Kelly Simulation Flaw " Mutually Exclusive Outcomes"
+
+During development, an important logical flaw was identified in the betting simulation.
+
+The early implementation evaluated Kelly bet sizes sequentially for each team within a single betting opportunity. After computing a bet for one team, the bankroll was immediately updated before evaluating the next team.
+
+This introduced two problems:
+
+1. Sequential bankroll distortion — later bets were calculated using a reduced bankroll, which does not represent simultaneous market betting.
+2. Non-exclusive outcomes — each team’s result was simulated independently, allowing multiple teams to "win" within the same opportunity, which is impossible in real sports markets.
+
+This created probability leakage and biased growth estimates.
+
+
+### Correction Implemented
+
+The simulation was redesigned to model markets correctly:
+
+- All Kelly bet sizes are computed first using the same starting bankroll.
+- Total exposure is deducted simultaneously.
+- A single winner is sampled using a categorical distribution over model probabilities.
+- Only the winning position receives a payout.
+- Total exposure is capped at 1.0 (full Kelly) or a user-defined fraction to prevent    over-leverage during simultaneous betting.
+
+This enforces mutually exclusive outcomes, matching real betting and financial market settlement mechanics.
+
+
+### Quant Insight-
+Detecting and correcting this issue highlighted an important principle:
+
+> Correct stochastic structure matters more than complex modeling.
+
+Even mathematically sound strategies like Kelly sizing can produce misleading results if event dependencies are modeled incorrectly.
+
+This correction significantly improved realism in bankroll dynamics and risk estimation.
 
 **Project Structure**
 ipl-quant-analysis/

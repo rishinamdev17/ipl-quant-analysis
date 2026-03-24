@@ -4,16 +4,15 @@ import numpy as np
 
 from kelly import bet_size
 
-# -----------------------------
 # MODEL PROBABILITIES
-# -----------------------------
+
 probabilities = {
     "RCB": 0.266,
     "KKR": 0.136,
     "MI": 0.120
 }
 
-# Market odds (decimal odds)
+# Market odds 
 market_odds = {
     "RCB": 5.0,
     "KKR": 7.0,
@@ -24,41 +23,57 @@ START_BANKROLL = 10000
 SEASONS = 10000
 BETS_PER_SEASON = 50   # number of betting opportunities
 
-
-# -----------------------------
 # SIMULATE ONE SEASON
-# -----------------------------
+
 def simulate_season():
 
     bankroll = START_BANKROLL
 
     for _ in range(BETS_PER_SEASON):
 
-        for team in probabilities:
+        bets = {}
 
+        for team in probabilities:
             p = probabilities[team]
             odds = market_odds[team]
 
-            # fractional Kelly randomness (uncertainty)
-            bet = bet_size(bankroll, p, odds,
-               mean_confidence=0.5,
-               noise=0.25)
+            bet = bet_size(
+                bankroll, p, odds,
+                mean_confidence=0.5,
+                noise=0.25
+            )
 
-            if bet <= 0:
-                continue
+            bets[team] = max(bet, 0)
 
-            bankroll -= bet
+        total_bet = sum(bets.values())
 
-            # simulate outcome
-            if random.random() < p:
-                bankroll += bet * odds
+        if total_bet > bankroll:
+            scale = bankroll / total_bet
+            for team in bets:
+                bets[team] *= scale
+
+       
+        for team, amount in bets.items():
+            bankroll -= amount
+
+        r = random.random()
+        cumulative_p = 0
+        winner = None
+
+        for team in probabilities:
+            cumulative_p += probabilities[team]
+            if r < cumulative_p:
+                winner = team
+                break
+
+        if winner in bets:
+            bankroll += bets[winner] * market_odds[winner]
+
 
     return bankroll
 
-
-# -----------------------------
 # MONTE CARLO SIMULATION
-# -----------------------------
+
 results = []
 
 for _ in range(SEASONS):
@@ -68,10 +83,9 @@ for _ in range(SEASONS):
 results = np.array(results)
 
 
-# -----------------------------
 # STATISTICS
-# -----------------------------
-print("\n===== BANKROLL STATISTICS =====")
+
+print("\nBANKROLL STATISTICS ")
 print("Mean:", round(results.mean(), 2))
 print("Median:", round(np.median(results), 2))
 print("Probability of Loss:",

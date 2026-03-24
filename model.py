@@ -1,38 +1,11 @@
-# from collections import defaultdict
-# from build_matches import get_matches
 
-# matches = get_matches()
-
-# wins = defaultdict(int)
-# games = defaultdict(int)
-
-# # compute strengths
-# for m in matches:
-#     t1 = m["team1"]
-#     t2 = m["team2"]
-#     winner = m["winner"]
-
-#     games[t1] += 1
-#     games[t2] += 1
-#     wins[winner] += 1
-
-# team_strength = {}
-
-# for team in games:
-#     team_strength[team] = wins[team] / games[team]
-
-
-# def win_probability(teamA, teamB):
-#     sA = team_strength.get(teamA, 0.5)
-#     sB = team_strength.get(teamB, 0.5)
-#     return sA / (sA + sB)
 from collections import defaultdict
 from build_matches import get_matches
 
 matches = get_matches()
 
-# ---------- ELO SETTINGS ----------
-K = 20          # learning speed
+# ELO SETTINGS 
+K = 20         
 START_RATING = 1500
 
 ratings = defaultdict(lambda: START_RATING)
@@ -43,7 +16,7 @@ def expected_score(rA, rB):
     return 1 / (1 + 10 ** ((rB - rA) / 400))
 
 
-# ---------- TRAIN ELO ----------
+# TRAIN ELO 
 for m in matches:
     teamA = m["team1"]
     teamB = m["team2"]
